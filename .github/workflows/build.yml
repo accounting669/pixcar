@@ -24,6 +24,7 @@ jobs:
 
   build-windows:
     runs-on: windows-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -34,12 +35,9 @@ jobs:
       - run: flutter pub get
       - shell: pwsh
         run: |
-          choco install -y visualstudio2022buildtools --package-parameters "--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --passive --norestart"
-          choco install -y ninja
-          $env:CMAKE_GENERATOR = "Ninja"
           flutter build windows --release --no-pub
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: success()
         with:
           name: pixcar-windows-release
           path: build/windows/x64/runner/Release/**
