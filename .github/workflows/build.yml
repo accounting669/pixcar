@@ -32,13 +32,27 @@ jobs:
           channel: "stable"
       - run: flutter create --project-name pixcar --platforms=windows . --no-overwrite --no-pub
       - run: flutter pub get
-      - shell: cmd
+      - shell: pwsh
         run: |
-          set "CMAKE_GENERATOR=Ninja"
-          if exist "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          if exist "C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Auxiliary\Build\vcvars64.bat" call "C:\Program Files\Microsoft Visual Studio\2022\Professional\VC\Auxiliary\Build\vcvars64.bat"
-          if exist "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat" call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
-          set "CMAKE_GENERATOR=Ninja"
+          $shimDir = "$env:RUNNER_TEMP\cmake-shim"
+          New-Item -ItemType Directory -Force -Path $shimDir | Out-Null
+          $realCmake = (Get-Command cmake.exe -CommandType Application | Select-Object -First 1).Source
+          $shimScript = @"
+          `$argsList = @()
+          for (`$i = 0; `$i -lt `$args.Count; `$i++) {
+            if (`$args[`$i] -eq 'Visual Studio 16 2019') {
+              `$argsList += 'Visual Studio 17 2022'
+            } else {
+              `$argsList += `$args[`$i]
+            }
+          }
+          & "$realCmake" @argsList
+          exit `$LASTEXITCODE
+          "@
+          Set-Content -Path "$shimDir\cmake.ps1" -Value $shimScript -Encoding UTF8
+          $cmdWrapper = "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"$shimDir\cmake.ps1`" %*`r`nexit /b %ERRORLEVEL%"
+          Set-Content -Path "$shimDir\cmake.cmd" -Value $cmdWrapper -Encoding ASCII
+          $env:PATH = "$shimDir;$env:PATH"
           flutter build windows --release
       - uses: actions/upload-artifact@v4
         with:
