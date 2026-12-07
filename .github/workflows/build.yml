@@ -14,7 +14,7 @@ jobs:
         with:
           flutter-version: "3.27.0"
           channel: "stable"
-      - run: flutter create --platforms=android . --no-overwrite
+      - run: flutter create --project-name pixcar --platforms=android . --no-overwrite --no-pub
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
@@ -30,7 +30,7 @@ jobs:
         with:
           flutter-version: "3.27.0"
           channel: "stable"
-      - run: flutter create --platforms=windows . --no-overwrite
+      - run: flutter create --project-name pixcar --platforms=windows . --no-overwrite --no-pub
       - run: flutter pub get
       - run: flutter build windows --release
       - uses: actions/upload-artifact@v4
