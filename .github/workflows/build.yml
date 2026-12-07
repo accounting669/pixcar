@@ -35,6 +35,7 @@ jobs:
           if win_svc.exists():
               win_svc.write_text(
                   "class WindowManagerService {\n"
+                  "  WindowManagerService({dynamic logger});\n"
                   "  bool isSupported = false;\n"
                   "  bool isAlwaysOnTop = false;\n"
                   "  bool isMaximized = false;\n"
