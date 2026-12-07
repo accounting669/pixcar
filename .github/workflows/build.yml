@@ -35,9 +35,11 @@ jobs:
           if win_svc.exists():
               win_svc.write_text(
                   "class WindowManagerService {\n"
+                  "  bool isSupported = false;\n"
                   "  bool isAlwaysOnTop = false;\n"
                   "  bool isMaximized = false;\n"
                   "  Future<void> initialize() async {}\n"
+                  "  Future<void> dispose() async {}\n"
                   "  Future<void> toggleAlwaysOnTop([bool? value]) async {\n"
                   "    isAlwaysOnTop = value ?? !isAlwaysOnTop;\n"
                   "  }\n"
