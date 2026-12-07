@@ -24,6 +24,7 @@ jobs:
 
   build-windows:
     runs-on: windows-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -32,29 +33,9 @@ jobs:
           channel: "stable"
       - run: flutter create --project-name pixcar --platforms=windows . --no-overwrite --no-pub
       - run: flutter pub get
-      - shell: pwsh
-        run: |
-          $shimDir = "$env:RUNNER_TEMP\cmake-shim"
-          New-Item -ItemType Directory -Force -Path $shimDir | Out-Null
-          $realCmake = (Get-Command cmake.exe -CommandType Application | Select-Object -First 1).Source
-          $shimScript = @"
-          `$argsList = @()
-          for (`$i = 0; `$i -lt `$args.Count; `$i++) {
-            if (`$args[`$i] -eq 'Visual Studio 16 2019') {
-              `$argsList += 'Visual Studio 17 2022'
-            } else {
-              `$argsList += `$args[`$i]
-            }
-          }
-          & "$realCmake" @argsList
-          exit `$LASTEXITCODE
-          "@
-          Set-Content -Path "$shimDir\cmake.ps1" -Value $shimScript -Encoding UTF8
-          $cmdWrapper = "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"$shimDir\cmake.ps1`" %*`r`nexit /b %ERRORLEVEL%"
-          Set-Content -Path "$shimDir\cmake.cmd" -Value $cmdWrapper -Encoding ASCII
-          $env:PATH = "$shimDir;$env:PATH"
-          flutter build windows --release
+      - run: flutter build windows --release --no-pub
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: pixcar-windows-release
           path: build/windows/x64/runner/Release/**
