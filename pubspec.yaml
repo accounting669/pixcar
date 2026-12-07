@@ -1,39 +1,24 @@
-name: Build Pixcar (Windows & Android)
+name: pixcar
+description: "Pixcar cross-platform Flutter application for Android and Windows."
+publish_to: "none"
 
-on:
-  workflow_dispatch:
-  push:
-    branches: [ "main", "master" ]
+version: 1.0.0+1
 
-jobs:
-  build-android:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.27.0"
-          channel: "stable"
-      - run: flutter create --platforms=android . --no-overwrite --no-pub
-      - run: flutter pub get
-      - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pixcar-android-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+environment:
+  sdk: "^3.6.0"
 
-  build-windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.27.0"
-          channel: "stable"
-      - run: flutter create --platforms=windows . --no-overwrite --no-pub
-      - run: flutter pub get
-      - run: flutter build windows --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pixcar-windows-release
-          path: build/windows/x64/runner/Release/**
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+dependency_overrides:
+  path: 1.9.0
+
+flutter:
+  uses-material-design: true
