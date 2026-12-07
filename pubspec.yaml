@@ -1,0 +1,56 @@
+name: pixcar
+description: Modular cross-platform Flutter application for Windows and Android.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # Audio playback (Android + Windows)
+  audioplayers: ^6.1.0
+
+  # Pure-Dart media & image processing in background isolates (Android + Windows)
+  image: ^4.5.4
+  crypto: ^3.0.6
+
+  # PDF viewing (PDFium native rendering on Android + Windows)
+  pdfrx: ^1.0.101
+
+  # PDF generation & native printing (Android + Windows)
+  pdf: ^3.11.3
+  printing: ^5.14.2
+
+  # File & directory picking + storage paths (Android + Windows)
+  file_picker: ^9.0.2
+  path_provider: ^2.1.5
+  path: ^1.9.1
+
+  # Native sharing (Android ShareSheet + Windows Share)
+  share_plus: ^10.1.4
+
+  # Network interface & reachability checks (Android + Windows)
+  connectivity_plus: ^6.1.3
+
+  # Win32 FFI for Windows disk space queries (kernel32 GetDiskFreeSpaceExW)
+  ffi: ^2.1.3
+
+  # Windows desktop window lifecycle & bounds management
+  window_manager: ^0.4.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/audio/
+    - assets/docs/
+    - assets/images/
