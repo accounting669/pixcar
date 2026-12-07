@@ -39,10 +39,18 @@ jobs:
           if (Test-Path $vsWhere) {
             $vsPath = & $vsWhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
             if ($vsPath) {
-              $env:CMAKE_GENERATOR_INSTANCE = $vsPath
+              $vcvars = Join-Path $vsPath "VC\Auxiliary\Build\vcvars64.bat"
+              if (Test-Path $vcvars) {
+                cmd /c "`"$vcvars`" && set" | ForEach-Object {
+                  if ($_ -match "^(.*?)=(.*)$") {
+                    [System.Environment]::SetEnvironmentVariable($matches[1], $matches[2], "Process")
+                  }
+                }
+              }
             }
           }
-          flutter build windows --release -G "Visual Studio 17 2022"
+          $env:CMAKE_GENERATOR = "Ninja"
+          flutter build windows --release
       - uses: actions/upload-artifact@v4
         with:
           name: pixcar-windows-release
